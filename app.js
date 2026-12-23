@@ -61,20 +61,55 @@ function showView(id){
  window.scrollTo({top:0,behavior:"smooth"});
 }
 function openLesson(mi=0,li=0){
- showView("lesson");
  const m=modules[mi],name=m.lessons[li];
- document.querySelector(".lesson-layout .lesson-index").innerHTML=`<h3>${m.title}</h3>`+m.lessons.map((l,j)=>`<button class="${j===li?"active":""}" data-li="${j}">${j+1}. ${l}</button>`).join("");
- document.querySelectorAll("[data-li]").forEach(b=>b.addEventListener("click",()=>openLesson(mi,Number(b.dataset.li))));
- let content;
- if(mi===0&&li===0){
-  content=`<div class="eyebrow">${m.id} / LES 01</div><h2>${name}</h2><p>${lessonData.intro}</p>${lessonData.sections.map(s=>`<h3>${s[0]}</h3><p>${s[1]}</p><p>${s[2]}</p>`).join("")}<div class="formula">${lessonData.formula}</div><div class="definition"><strong>Belangrijk onderscheid</strong><br>${lessonData.note}</div>`;
- } else {
-  content=`<div class="eyebrow">${m.id} / LES ${String(li+1).padStart(2,"0")}</div><h2>${name}</h2><p>Dit hoofdstuk staat in het curriculum en vormt onderdeel van de volledige leerlijn. De uitgebreide lesinhoud wordt stapsgewijs opgebouwd met definities, aannames, afleidingen, voorbeelden en toepassingsopgaven.</p><h3>Leerdoelen</h3><ul><li>De centrale begrippen nauwkeurig definiëren.</li><li>De gebruikte wiskundige notatie en symbolen begrijpen.</li><li>De belangrijkste vergelijkingen stap voor stap afleiden.</li><li>De geldigheidsvoorwaarden en aannames van het model benoemen.</li></ul><div class="definition"><strong>Wetenschappelijke status</strong><br>Bij dit onderwerp zal de cursus expliciet aangeven welke onderdelen mathematisch zijn afgeleid, welke fysisch worden ondersteund en welke nog onderwerp zijn van actief onderzoek.</div><h3>Studieaanpak</h3><p>Lees de definities eerst zorgvuldig. Schrijf vervolgens elke vergelijking over en noteer wat ieder symbool betekent. Probeer pas daarna de bijbehorende opgaven te maken.</p>`;
- }
+ showView("lesson");
+ const index=document.querySelector(".lesson-layout .lesson-index");
+ index.innerHTML=`<div class="book-index-kicker">INHOUD</div><h3>${m.title}</h3><div class="book-index-list">${m.lessons.map((l,j)=>`<button class="lesson-link ${j===li?"active":""}" data-li="${j}"><span class="book-index-number">${String(j+1).padStart(2,"0")}</span><span>${l}</span></button>`).join("")}</div>`;
+ index.querySelectorAll("[data-li]").forEach(b=>b.addEventListener("click",()=>openLesson(mi,Number(b.dataset.li))));
+ const previous=li>0?`<button class="secondary-btn" id="prevLesson">← Vorige les</button>`:`<span></span>`;
+ const next=li<m.lessons.length-1?`<button class="secondary-btn" id="nextLesson">Volgende les →</button>`:`<span></span>`;
  const done=state.completed.includes(lessonKey(mi,li));
- document.getElementById("lessonContent").innerHTML=content+`<div class="lesson-actions"><button class="secondary-btn" id="backCurriculum">← Curriculum</button><button class="primary-btn" id="completeLesson">${done?"Les voltooid ✓":"Markeer als voltooid"}</button></div>`;
- document.getElementById("backCurriculum").onclick=()=>showView("curriculum");
+ let bodyContent="";
+ if(mi===0&&li===0){
+   bodyContent=`<p class="book-lead">${lessonData.intro}</p>
+   <div class="book-learning"><strong>Wat je in dit hoofdstuk leert</strong><ul><li>Het begrip functie en domein/bereik precies definiëren.</li><li>Een limiet interpreteren en berekenen.</li><li>Het verschil begrijpen tussen een functiewaarde en een limiet.</li><li>Continuïteit formuleren met een formele definitie.</li></ul></div>
+   <h3 id="par-1">1. Wat is een functie?</h3><p>${lessonData.sections[0][1]}</p><p>${lessonData.sections[0][2]}</p>
+   <h3 id="par-2">2. Waarom hebben we limieten nodig?</h3><p>${lessonData.sections[1][1]}</p><p>${lessonData.sections[1][2]}</p>
+   <h3 id="par-3">3. Een concreet voorbeeld</h3><p>${lessonData.sections[2][1]}</p><p>${lessonData.sections[2][2]}</p>
+   <div class="book-equation"><span class="equation-label">BELANGRIJKE RELATIE</span><div class="formula">${lessonData.formula}</div></div>
+   <h3 id="par-4">4. Continuïteit</h3><p>${lessonData.sections[3][1]}</p><p>${lessonData.sections[3][2]}</p>
+   <div class="definition"><strong>Onthoud</strong><br>${lessonData.note}</div>
+   <h3 id="par-5">5. Samenvatting</h3><p>Een functie koppelt invoerwaarden aan uitvoerwaarden. Een limiet beschrijft het gedrag van de functie in de buurt van een punt. Continuïteit vereist dat de functiewaarde bestaat en gelijk is aan de limiet.</p>
+   <h3 id="par-6">6. Controleer je begrip</h3><ol><li>Wat is het verschil tussen f(a) en limₓ→a f(x)?</li><li>Waarom mag je bij het vereenvoudigen van de breuk de factor x − 1 alleen wegdelen als x ≠ 1?</li><li>Welke drie voorwaarden definiëren continuïteit in een punt?</li></ol>`;
+ } else {
+   const outline = [
+     "Centrale begrippen en definities",
+     "Fysische of wiskundige uitgangspunten",
+     "De belangrijkste vergelijking(en)",
+     "Afleiding en interpretatie",
+     "Voorbeelden en toepassingen",
+     "Grenzen, aannames en wetenschappelijke status"
+   ];
+   bodyContent=`<p class="book-lead">Dit hoofdstuk hoort bij <strong>${m.title}</strong>. Het is ontworpen als een doorlopend studieboekhoofdstuk: eerst de begrippen en intuïtie, daarna de formele wiskunde, afleidingen en toepassingen.</p>
+   <div class="book-learning"><strong>Leerdoelen</strong><ul><li>De centrale begrippen nauwkeurig definiëren.</li><li>De relevante symbolen en vergelijkingen zelfstandig kunnen lezen.</li><li>De belangrijkste resultaten stap voor stap kunnen afleiden.</li><li>De aannames en geldigheidsgrenzen van het model herkennen.</li></ul></div>
+   <h3 id="par-1">1. Inleiding en motivatie</h3><p>Een goed begrip van ${name.toLowerCase()} begint met de vraag welk natuurkundig probleem dit onderwerp probeert te beschrijven. In dit onderdeel bouwen we de intuïtie op en plaatsen we het onderwerp in de historische en theoretische context.</p>
+   <h3 id="par-2">2. Begrippen en definities</h3><p>Hier worden alle nieuwe begrippen formeel gedefinieerd. Iedere variabele, index en operator krijgt een expliciete betekenis. Ook maken we onderscheid tussen definities, aannames en resultaten die uit eerdere theorie volgen.</p>
+   <h3 id="par-3">3. Wiskundige formulering</h3><p>De wiskundige beschrijving wordt opgebouwd vanuit de benodigde voorkennis. Elke vergelijking wordt toegelicht: wat stelt zij voor, welke eenheden of dimensies hebben de grootheden en onder welke voorwaarden geldt zij?</p>
+   <h3 id="par-4">4. Afleiding stap voor stap</h3><p>In de volledige uitwerking worden tussenstappen niet overgeslagen. We benoemen telkens welke algebraïsche, analytische of fysische regel wordt gebruikt en waarom die hier mag worden toegepast.</p>
+   <h3 id="par-5">5. Voorbeelden en toepassingen</h3><p>Na de theorie volgen uitgewerkte voorbeelden en toepassingen. Eerst worden de methode en redenering volledig voorgedaan; daarna volgen opgaven die je zelfstandig kunt maken.</p>
+   <div class="definition"><strong>Wetenschappelijke status</strong><br>Bij dit onderwerp onderscheiden we gevestigde resultaten, mathematische gevolgtrekkingen, actieve onderzoeksprogramma’s en speculatieve hypothesen. Die categorieën worden niet door elkaar gehaald.</div>
+   <h3 id="par-6">6. Samenvatting en zelftoets</h3><p>De kernbegrippen, belangrijkste vergelijkingen en voorwaarden worden samengevat. De bijbehorende opgaven en cumulatieve herhaling toetsen zowel deze les als relevante voorkennis uit eerdere hoofdstukken.</p>
+   <div class="content-status"><strong>Inhoud in ontwikkeling</strong><p>De boekindeling en navigatie zijn nu aanwezig. De volledige inhoudelijke uitwerking van dit hoofdstuk moet nog worden toegevoegd; deze tekst is een hoofdstukstructuur en geen vervanging voor de uiteindelijke lesstof.</p></div>`;
+ }
+ const toc=mi===0&&li===0?["Wat is een functie?","Waarom limieten?","Concreet voorbeeld","Continuïteit","Samenvatting","Controleer je begrip"]:["Inleiding en motivatie","Begrippen en definities","Wiskundige formulering","Afleiding stap voor stap","Voorbeelden en toepassingen","Samenvatting en zelftoets"];
+ document.getElementById("lessonContent").innerHTML=`
+ <div class="book-toolbar"><span>${m.id} · HOOFDSTUK ${String(li+1).padStart(2,"0")}</span><span>${name}</span></div>
+ <header class="book-heading"><div class="eyebrow">${m.title.toUpperCase()}</div><h2>${name}</h2><p class="book-subtitle">String Theory Academy · Studietekst</p></header>
+ <div class="book-body">${bodyContent}</div>
+ <div class="book-footer-nav">${previous}<button class="primary-btn" id="completeLesson">${done?"Hoofdstuk voltooid ✓":"Markeer als voltooid"}</button>${next}</div>`;
  document.getElementById("completeLesson").onclick=()=>{if(!state.completed.includes(lessonKey(mi,li)))state.completed.push(lessonKey(mi,li));save();renderModules();openLesson(mi,li)};
+ if(li>0)document.getElementById("prevLesson").onclick=()=>openLesson(mi,li-1);
+ if(li<m.lessons.length-1)document.getElementById("nextLesson").onclick=()=>openLesson(mi,li+1);
 }
 const questions=[
  {id:"q1",type:"concept",q:"Wat beschrijft een limiet?",a:["De functiewaarde exact op één punt","Het gedrag van een functie wanneer de invoer een punt nadert","De helling van iedere functie"],correct:1,explain:"Een limiet beschrijft het naderingsgedrag. De functie hoeft op het naderingspunt zelf niet gedefinieerd te zijn."},
